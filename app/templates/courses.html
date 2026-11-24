@@ -1,0 +1,146 @@
+{% extends "base.html" %} {% from 'components/card.html' import card %} {% block
+title %} Courses {% endblock %} {% block content %}
+<div>
+  <div class="p-4 m-4 grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
+    {% for course in courses %} {{ card(id=course.id,
+    image_url=course.image_url, title=course.title,
+    description=course.description)}} {% endfor %}
+  </div>
+
+  <div class="flex justify-center">
+    {% if courses.has_prev %}
+    <a
+      class="btn btn-outline btn-info btn-sm"
+      href="{{ url_for('main.get_courses', page=courses.prev_num) }}"
+      >Previous</a
+    >
+    {% endif %} {% for page_num in courses.iter_pages() %} {% if page_num %} {%
+    if page_num == courses.page %}
+    <a class="btn btn-outline btn-info btn-sm">{{ page_num }}</a>{% else %}
+    <a
+      class="btn btn-outline btn-info btn-sm"
+      href="{{ url_for('main.get_courses', page=page_num) }}"
+      >{{ page_num }}</a
+    >
+    {% endif %} {% else %}
+    <span>...</span>
+    {% endif %} {% endfor %} {% if courses.has_next %}
+    <a
+      class="btn btn-outline btn-info btn-sm"
+      href="{{ url_for('main.get_courses', page=courses.next_num) }}"
+      >Next</a
+    >
+    {% endif %}
+  </div>
+</div>
+{% endblock %} {% block action %}
+<!-- Button to open -->
+<label for="my_modal_6" class="btn btn-sm">
+  <span class="material-symbols-outlined">add_box</span> Course
+</label>
+
+<!-- Hidden Checkbox + Centered Modal -->
+<input type="checkbox" id="my_modal_6" class="modal-toggle" />
+<div class="modal" role="dialog">
+  <!-- Widened modal-box using max-w-4xl -->
+
+  <div class="modal-box w-11/12 max-w-4xl">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Create Course</h3>
+      <label for="my_modal_6" class="btn btn-sm btn-circle btn-ghost">✕</label>
+    </div>
+
+    <!-- 2-Column Layout: Form on Left, Live Preview on Right -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <!-- Left Column: Form -->
+      <form
+        action="{{ url_for('main.create_course') }}"
+        method="POST"
+        class="space-y-4"
+        enctype="multipart/form-data"
+      >
+        <div class="form-control w-full">
+          <label class="label"><span class="label-text">Title</span></label>
+          <input
+            type="text"
+            id="input-title"
+            placeholder="Introduction To Computer Science..."
+            class="input input-bordered w-full"
+            name="title"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label"><span class="label-text">Image</span></label>
+          <input
+            type="file"
+            id="input-image"
+            class="input file-input w-full"
+            name="image"
+            accept="image/*"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label"
+            ><span class="label-text">Description</span></label
+          >
+
+          <textarea
+            id="input-description"
+            placeholder="For students who are interested in computer science..."
+            class="textarea textarea-bordered w-full h-32"
+            name="description"
+            required
+          ></textarea>
+        </div>
+
+        <div class="modal-action">
+          <label for="my_modal_6" class="btn btn-ghost">Cancel</label>
+          <button type="submit" class="btn btn-outline btn-info">Submit</button>
+        </div>
+      </form>
+
+      <!-- Right Column: Live Card Preview -->
+      <div class="bg-base-200 p-4 rounded-box flex flex-col items-center">
+        <span
+          class="text-xs font-semibold uppercase tracking-wider text-base-content/60 mb-3 self-start"
+        >
+          Overview
+        </span>
+
+        <!-- Card matching your components/card.html structure -->
+        <div class="card bg-base-100 w-full shadow-sm">
+          <figure>
+            <img
+              id="preview-image"
+              src="{{ url_for('static', filename='image/no-image.png')}}"
+              alt="Course Preview"
+              class="w-full h-48 object-cover"
+            />
+          </figure>
+          <div class="card-body">
+            <h2 id="preview-title" class="card-title text-base-content/50">
+              Course Title
+            </h2>
+            <p
+              id="preview-description"
+              class="text-sm text-base-content/50 break-words"
+            >
+              Your course description will appear here as you type...
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clicking the dark background closes the modal -->
+  <label class="modal-backdrop" for="my_modal_6">Close</label>
+</div>
+
+<!-- Live Preview Script -->
+<script src="{{ url_for('static', filename='js/cardOverview.js')}}"></script>
+{% endblock %}

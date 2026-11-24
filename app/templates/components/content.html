@@ -1,0 +1,368 @@
+{% macro content(id, high_light, icon, icon_text, number, title, objective,
+description, image_url) %}
+
+<div id="{{ id }}">
+  <div
+    id="content-{{ id }}"
+    class="card bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs mb-4 group relative"
+  >
+    <!-- Hover actions -->
+    <div
+      class="absolute top-3 right-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+    >
+      <label
+        for="update_modal_{{ id }}"
+        class="btn btn-sm btn-outline btn-warning shadow cursor-pointer"
+      >
+        <span class="material-symbols-outlined">edit</span>
+      </label>
+
+      <form
+        action="{{ url_for('main.delete_content', content_id=id) }}"
+        method="POST"
+        onsubmit="return confirm('Delete this content?');"
+      >
+        <button type="submit" class="btn btn-sm btn-outline btn-error shadow">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Content display -->
+    <div
+      class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-2 flex items-center gap-1.5"
+    >
+      <span class="material-symbols-outlined text-base">{{ icon }}</span>
+      <span>{{ high_light or "In One Picture" }}</span>
+    </div>
+
+    <h2 class="text-2xl font-bold text-slate-900">
+      {{ title or "Content Title" }}
+    </h2>
+
+    {% if objective %}
+    <div class="mt-5 bg-sky-50/80 border border-sky-200 rounded-xl p-4">
+      <div
+        class="flex items-center gap-1.5 text-sky-700 font-bold text-xs uppercase tracking-wide mb-1.5"
+      >
+        <span class="material-symbols-outlined text-base">star</span>
+        Objective
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed pl-6">{{ objective }}</p>
+    </div>
+    {% endif %} {% if description %}
+    <hr class="border-t border-slate-200 my-5" />
+    <p class="font-medium leading-relaxed">{{ description }}</p>
+    {% endif %} {% if image_url %}
+    <div class="mt-6">
+      <img
+        src="{{ image_url }}"
+        alt="{{ title }}"
+        class="rounded-xl w-full object-cover border border-slate-100"
+      />
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Update modal -->
+  <input type="checkbox" id="update_modal_{{ id }}" class="modal-toggle" />
+
+  <div class="modal" role="dialog">
+    <div class="modal-box w-11/12 max-w-4xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Update Content</h3>
+
+        <label
+          for="update_modal_{{ id }}"
+          class="btn btn-sm btn-circle btn-ghost"
+        >
+          ✕
+        </label>
+      </div>
+
+      <!-- Each editor has its own scope -->
+      <div
+        class="content-editor grid grid-cols-1 md:grid-cols-2 gap-6 items-start"
+        data-content-editor
+      >
+        <!-- LEFT: Update form -->
+        <form
+          action="{{ url_for('main.update_content', content_id=id) }}"
+          method="POST"
+          class="space-y-3"
+          enctype="multipart/form-data"
+          data-content-form
+        >
+          <!-- Highlight -->
+          <div class="form-control w-full">
+            <label class="label py-1">
+              <span class="label-text font-medium">Highlight Badge</span>
+            </label>
+
+            <input
+              type="text"
+              class="input input-bordered input-sm w-full"
+              name="high_light"
+              value="{{ high_light or '' }}"
+              placeholder="e.g., In One Picture"
+              data-field="high_light"
+            />
+          </div>
+
+          <!-- Icon, Icon Text and Number -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Icon -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text font-medium">Icon</span>
+              </label>
+
+              <select
+                name="icon"
+                class="select select-bordered select-sm w-full"
+                required
+                data-field="icon"
+              >
+                <!-- prettier-ignore -->
+                <option value="flag" {% if icon=="flag" %}selected{% endif %}>
+                Goal
+              </option>
+                <!-- prettier-ignore -->
+                <option
+                value="view_in_ar"
+                {% if icon=="view_in_ar" %}selected{% endif %}
+              >
+                Visual
+              </option>
+                <!-- prettier-ignore -->
+                <option
+                value="lightbulb"
+                {% if icon=="lightbulb" %}selected{% endif %}
+              >
+                Idea
+              </option>
+                <!-- prettier-ignore -->
+                <option
+                value="book_ribbon"
+                {% if icon=="book_ribbon" %}selected{% endif %}
+              >
+                Example
+              </option>
+                <!-- prettier-ignore -->
+                <option
+                value="experiment"
+                {% if icon=="experiment" %}selected{% endif %}
+              >
+                Experiment
+              </option>
+                <!-- prettier-ignore -->
+                <option
+                value="library_books"
+                {% if icon=="library_books" %}selected{% endif %}
+              >
+                Summary
+              </option>
+              </select>
+              <!-- prettier-ignore-end -->
+            </div>
+
+            <!-- Icon text -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text font-medium">Tab Label</span>
+              </label>
+
+              <input
+                type="text"
+                class="input input-bordered input-sm w-full"
+                name="icon_text"
+                value="{{ icon_text or '' }}"
+                placeholder="e.g., Goal"
+                required
+                data-field="icon_text"
+              />
+            </div>
+
+            <!-- Number -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text font-medium">Content Number</span>
+              </label>
+
+              <input
+                type="number"
+                class="input input-bordered input-sm w-full"
+                name="number"
+                value="{{ number }}"
+                min="1"
+                required
+                data-field="number"
+              />
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div class="form-control w-full">
+            <label class="label py-1">
+              <span class="label-text font-medium">Title</span>
+            </label>
+
+            <input
+              type="text"
+              class="input input-bordered input-sm w-full"
+              name="title"
+              value="{{ title or '' }}"
+              placeholder="e.g., Introduction to NumPy"
+              required
+              data-field="title"
+            />
+          </div>
+
+          <!-- Objective -->
+          <div class="form-control w-full">
+            <label class="label py-1">
+              <span class="label-text font-medium">Objective (Optional)</span>
+            </label>
+
+            <textarea
+              class="textarea textarea-bordered textarea-sm w-full h-20"
+              name="objective"
+              placeholder="What will students achieve?"
+              data-field="objective"
+            >
+{{ objective or '' }}</textarea
+            >
+          </div>
+
+          <!-- Description -->
+          <div class="form-control w-full">
+            <label class="label py-1">
+              <span class="label-text font-medium">Description (Optional)</span>
+            </label>
+
+            <textarea
+              class="textarea textarea-bordered textarea-sm w-full h-24"
+              name="description"
+              placeholder="Detailed explanation..."
+              data-field="description"
+            >
+{{ description or '' }}</textarea
+            >
+          </div>
+
+          <!-- Image -->
+          <div class="form-control w-full">
+            <label class="label py-1">
+              <span class="label-text font-medium"
+                >Replace Image (Optional)</span
+              >
+            </label>
+
+            <input
+              type="file"
+              class="file-input file-input-bordered file-input-sm w-full"
+              name="image"
+              accept="image/*"
+              data-field="image"
+            />
+          </div>
+
+          <!-- Actions -->
+          <div class="modal-action pt-2">
+            <label for="update_modal_{{ id }}" class="btn btn-sm btn-ghost">
+              Cancel
+            </label>
+
+            <button type="submit" class="btn btn-sm btn-info text-white">
+              Save Changes
+            </button>
+          </div>
+        </form>
+
+        <!-- RIGHT: Live preview -->
+        <div
+          class="bg-slate-50 border border-slate-200 p-4 rounded-xl flex flex-col"
+        >
+          <span
+            class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3"
+          >
+            Live Preview
+          </span>
+
+          <div
+            class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
+          >
+            <!-- Preview highlight and icon -->
+            <div
+              class="text-[11px] font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1.5"
+            >
+              <span
+                class="material-symbols-outlined text-sm"
+                data-preview="icon"
+                >{{ icon }}</span
+              >
+
+              <span data-preview="high_light">
+                {{ high_light or "In One Picture" }}
+              </span>
+            </div>
+
+            <!-- Preview title -->
+            <h2 class="text-lg font-bold text-slate-800" data-preview="title">
+              {{ title or "Content Title" }}
+            </h2>
+
+            <!-- Preview objective -->
+            <!-- prettier-ignore -->
+            <div
+            class="bg-sky-50/80 border border-sky-200 rounded-lg p-3"
+            data-preview-container="objective"
+            {% if not objective %}hidden{% endif %}
+          >
+            <div
+              class="flex items-center gap-1 text-sky-700 font-bold text-[11px] mb-1"
+            >
+              <span class="material-symbols-outlined text-sm">star</span>
+              Objective
+            </div>
+
+            <p class="text-xs text-slate-600 pl-5" data-preview="objective">
+              {{ objective or "" }}
+            </p>
+          </div>
+            <!-- prettier-ignore-end -->
+
+            <!-- Preview description -->
+
+            <!-- prettier-ignore -->
+            <p
+            class="text-xs text-slate-600 break-words"
+            data-preview="description"
+            {% if not description %} hidden {% endif %}>
+            {{ description or "" }}
+          </p>
+
+            <!-- Preview image -->
+            <!-- prettier-ignore -->
+
+            <img
+            data-preview="image" {% if image_url %}
+            src="{{ image_url }}" 
+            {% else %}
+            src="{{ url_for('static', filename='image/no-image.png') }}" 
+            {% endif %}
+            alt="Content preview"
+            class="w-full h-40 object-cover rounded-lg border border-slate-100"
+          />
+            <!-- prettier-ignore-end -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <label class="modal-backdrop" for="update_modal_{{ id }}"> Close </label>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/contentOverviewEdit.js')}}"></script>
+{% endmacro %}

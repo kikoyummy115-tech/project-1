@@ -1,0 +1,148 @@
+{% macro card(id, image_url, title, description) %}
+<div class="card bg-base-100 w-90 shadow-sm group relative hover:opacity-80">
+  <div
+    class="absolute top-3 right-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+  >
+    <!-- Opens the unique Update Modal for this specific course -->
+    <label
+      for="update_modal_{{ id }}"
+      class="btn btn-sm btn-warning shadow cursor-pointer"
+    >
+      <span class="material-symbols-outlined">edit</span>
+    </label>
+
+    <!-- Delete Form/Button -->
+    <form
+      action="{{ url_for('main.delete_course', course_id=id) }}"
+      method="POST"
+      onsubmit="return confirm('Delete this course?');"
+    >
+      <button type="submit" class="btn btn-sm btn-error shadow">
+        <span class="material-symbols-outlined">delete</span>
+      </button>
+    </form>
+  </div>
+
+  <figure>
+    <img
+      src="{{ image_url }}"
+      alt="{{ title }}"
+      class="w-full h-48 object-cover"
+    />
+  </figure>
+
+  <div class="card-body">
+    <h2 class="card-title">{{ title }}</h2>
+    <p>
+      {% if description | length > 90 %} {{ description[0:90] }}.... {% else %}
+      {{ description }}{% endif %}
+    </p>
+    <div class="card-actions justify-end">
+      <a
+        href="{{ url_for('main.get_one_course', course_id=id) }}"
+        class="btn btn-sm btn-info btn-outline group-hover:outline-none"
+      >
+        Overview
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Update Modal -->
+<input type="checkbox" id="update_modal_{{ id }}" class="modal-toggle" />
+<div class="modal" role="dialog" data-course-id="{{ id }}">
+  <div class="modal-box w-11/12 max-w-4xl">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Update Course</h3>
+      <label for="update_modal_{{ id }}" class="btn btn-sm btn-circle btn-ghost"
+        >✕</label
+      >
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <form
+        action="{{ url_for('main.update_course', course_id=id) }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="space-y-4"
+      >
+        <div class="form-control w-full">
+          <label class="label"><span class="label-text">Title</span></label>
+          <input
+            type="text"
+            id="input-title-{{ id }}"
+            value="{{ title }}"
+            placeholder="Course Title"
+            class="input input-bordered w-full"
+            name="title"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label"><span class="label-text">Image</span></label>
+          <input
+            type="file"
+            id="input-image-{{ id }}"
+            class="input file-input w-full"
+            name="image"
+            accept="image/*"
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label"
+            ><span class="label-text">Description</span></label
+          >
+          <textarea
+            id="input-description-{{ id }}"
+            placeholder="Course Description"
+            class="textarea textarea-bordered w-full h-32"
+            name="description"
+            required
+          >
+{{ description }}</textarea
+          >
+        </div>
+
+        <div class="modal-action">
+          <label for="update_modal_{{ id }}" class="btn btn-ghost"
+            >Cancel</label
+          >
+          <button type="submit" class="btn btn-outline btn-info">
+            Save Changes
+          </button>
+        </div>
+      </form>
+
+      <!-- Right Column: Live Card Preview -->
+      <div class="bg-base-200 p-4 rounded-box flex flex-col items-center">
+        <span
+          class="text-xs font-semibold uppercase tracking-wider text-base-content/60 mb-3 self-start"
+        >
+          Live Preview
+        </span>
+
+        <div class="card bg-base-100 w-full shadow-sm">
+          <figure>
+            <img
+              id="preview-image-{{ id }}"
+              src="{{ image_url or url_for('static', filename='image/no-image.png') }}"
+              alt="Course Preview"
+              class="w-full h-48 object-cover"
+            />
+          </figure>
+          <div class="card-body">
+            <h2 id="preview-title-{{ id }}" class="card-title">{{ title }}</h2>
+            <p id="preview-description-{{ id }}" class="text-sm break-words">
+              {{ description }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <label class="modal-backdrop" for="update_modal_{{ id }}">Close</label>
+</div>
+<script src="{{ url_for('static', filename='js/cardOverviewEdit.js')}}"></script>
+{% endmacro %}

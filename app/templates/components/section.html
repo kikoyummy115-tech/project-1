@@ -1,0 +1,73 @@
+{% macro section_bar(id, title, course_id) %}
+<div class="card bg-base-100 w-90 shadow-sm group relative hover:opacity-80">
+  <div
+    class="absolute top-3 right-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+  >
+    <!-- Opens the unique Update Modal for this specific course -->
+    <label
+      for="update_modal_{{ id }}"
+      class="btn btn-sm btn-outline btn-warning shadow"
+    >
+      <span class="material-symbols-outlined"> edit </span>
+    </label>
+
+    <!-- Delete Form/Button -->
+    <form
+      action="{{ url_for('main.delete_section', section_id=id) }}"
+      method="POST"
+      onsubmit="return confirm('Delete this section?');"
+    >
+      <button type="submit" class="btn btn-sm btn-outline btn-error shadow">
+        <span class="material-symbols-outlined"> delete </span>
+      </button>
+    </form>
+  </div>
+
+  <a
+    href="{{ url_for('main.get_content', course_id=course_id, section_id=id) }}"
+    class="flex items-center justify-between gap-2 px-3 py-4 rounded-xl text-sm transition bg-white border border-slate-200 shadow-2xs font-semibold text-slate-900 hover:sticky focus:text-blue-700 focus:border-blue-800"
+    >{{ title }}</a
+  >
+</div>
+
+<input type="checkbox" id="update_modal_{{ id }}" class="modal-toggle" />
+<div class="modal" role="dialog">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Update Section</h3>
+      <label for="update_modal_{{ id }}" class="btn btn-sm btn-circle btn-ghost"
+        >✕</label
+      >
+    </div>
+
+    <form
+      action="{{ url_for('main.update_section', section_id=id) }}"
+      method="POST"
+      class="space-y-4"
+    >
+      <div class="form-control w-full">
+        <label class="label"><span class="label-text">Title</span></label>
+        <input
+          type="text"
+          value="{{ title }}"
+          placeholder="{{ title }}"
+          class="input input-bordered w-full"
+          name="title"
+          required
+        />
+      </div>
+
+      <div class="modal-action">
+        <label for="update_modal_{{ id }}" class="btn btn-ghost">Cancel</label>
+        <button type="submit" class="btn btn-outline btn-info">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <label class="modal-backdrop" for="update_modal_{{ id }}">Close</label>
+</div>
+
+<script src="url_for('static', filename='js/contentOverview.js')"></script>
+{% endmacro %}

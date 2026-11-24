@@ -1,0 +1,259 @@
+{% extends "course.html" %} {% from './components/content.html' import content
+%} {% from "./components/link.html" import content_link %} {% block bread_crumb
+%}
+<a
+  href="{{ url_for('main.get_one_course', course_id=course.id) }}"
+  class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-blue-700 mb-4 transition-colors"
+>
+  <span>←</span> Back to Course Overview
+</a>
+{% endblock %} {% block section_content %}
+<!-- Section Header -->
+<div
+  id="section-header"
+  class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs mb-4"
+>
+  <h1 class="text-lg font-semibold text-slate-800">{{ section.title }}</h1>
+</div>
+
+<!-- Sticky Navigation Tabs -->
+<div
+  id="sticky-tabs"
+  class="bg-white/90 backdrop-blur-xs border border-slate-200 rounded-xl p-1.5 shadow-2xs grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 items-center gap-1.5 sticky top-20 z-10 mb-6"
+>
+  {% for con in contents %} {{ content_link(id=con.id, icon=con.icon,
+  icon_text=con.icon_text) }} {% endfor %}
+</div>
+
+<!-- Main Content Card -->
+<div>
+  {% if contents | length > 0 %} {% for con in contents %} {{ content(id=con.id,
+  high_light=con.high_light, icon=con.icon, title=con.title,
+  objective=con.objective, description=con.description,
+  image_url=con.image_url)}} {% endfor %} {% else %}
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs">
+    <h1>Comming soon ......</h1>
+  </div>
+  {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='js/contentOverview.js') }}"></script>
+{% endblock %} {% block action %}
+<label for="my_modal_6" class="btn btn-sm">
+  <span class="material-symbols-outlined text-base">add_box</span> Content
+</label>
+
+<input type="checkbox" id="my_modal_6" class="modal-toggle" />
+<div class="modal" role="dialog">
+  <div class="modal-box w-11/12 max-w-4xl">
+    <div
+      class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4"
+    >
+      <h3 class="text-lg font-bold text-slate-800">Create Content</h3>
+      <label for="my_modal_6" class="btn btn-sm btn-circle btn-ghost">✕</label>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <!-- Left Column: Form -->
+      <form
+        action="{{ url_for('main.create_content', section_id=section.id) }}"
+        method="POST"
+        class="space-y-3"
+        enctype="multipart/form-data"
+      >
+        <!-- Highlight Badge -->
+        <div class="form-control w-full">
+          <label class="label py-1" for="input-highLight">
+            <span class="label-text font-medium">Highlight Badge</span>
+          </label>
+          <input
+            type="text"
+            id="input-highLight"
+            placeholder="e.g., In One Picture"
+            class="input input-bordered input-sm w-full"
+            name="high_light"
+            required
+          />
+        </div>
+
+        <!-- Icon, Icon Text & Order Number Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Icon -->
+          <div class="form-control w-full">
+            <label class="label py-1" for="input-icon">
+              <span class="label-text font-medium">Icon</span>
+            </label>
+            <select
+              name="icon"
+              id="input-icon"
+              class="select select-bordered select-sm w-full"
+              required
+            >
+              <option value="flag">Goal</option>
+              <option value="view_in_ar">Visual</option>
+              <option value="lightbulb">Idea</option>
+              <option value="book_ribbon">Example</option>
+              <option value="experiment">Experiment</option>
+              <option value="library_books">Summary</option>
+            </select>
+          </div>
+
+          <!-- Icon Text -->
+          <div class="form-control w-full">
+            <label class="label py-1" for="input-icon-text">
+              <span class="label-text font-medium">Tab Label</span>
+            </label>
+            <input
+              type="text"
+              id="input-icon-text"
+              placeholder="e.g., Goal"
+              class="input input-bordered input-sm w-full"
+              name="icon_text"
+              required
+            />
+          </div>
+
+          <!-- Number -->
+          <div class="form-control w-full">
+            <label class="label py-1" for="input-number">
+              <span class="label-text font-medium">Content Number</span>
+            </label>
+            <input
+              type="number"
+              id="input-number"
+              placeholder="e.g., 1"
+              min="1"
+              class="input input-bordered input-sm w-full"
+              name="number"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label py-1"
+            ><span class="label-text font-medium">Title</span></label
+          >
+          <input
+            type="text"
+            id="input-title"
+            placeholder="e.g., Introduction to NumPy"
+            class="input input-bordered input-sm w-full"
+            name="title"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label py-1"
+            ><span class="label-text font-medium"
+              >Objective ( Optional )</span
+            ></label
+          >
+          <textarea
+            id="input-objective"
+            placeholder="What will students achieve in this section?"
+            class="textarea textarea-bordered textarea-sm w-full h-20"
+            name="objective"
+          ></textarea>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label py-1"
+            ><span class="label-text font-medium"
+              >Description ( Optional )</span
+            ></label
+          >
+          <textarea
+            id="input-description"
+            placeholder="Detailed explanation..."
+            class="textarea textarea-bordered textarea-sm w-full h-24"
+            name="description"
+          ></textarea>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label py-1"
+            ><span class="label-text font-medium"
+              >Image ( Optional )</span
+            ></label
+          >
+          <input
+            type="file"
+            id="input-image"
+            class="file-input file-input-bordered file-input-sm w-full"
+            name="image"
+            accept="image/*"
+          />
+        </div>
+
+        <div class="modal-action pt-2">
+          <label for="my_modal_6" class="btn btn-sm btn-ghost">Cancel</label>
+          <button type="submit" class="btn btn-sm btn-info text-white">
+            Submit
+          </button>
+        </div>
+      </form>
+
+      <!-- Right Column: Live Preview matching actual layout -->
+      <div
+        class="bg-slate-50 border border-slate-200 p-4 rounded-xl flex flex-col"
+      >
+        <span
+          class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3"
+        >
+          Live Preview
+        </span>
+
+        <div
+          class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3"
+        >
+          <div
+            id="preview-highLight"
+            class="text-[11px] font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1.5"
+          >
+            <span
+              id="preview-card-icon"
+              class="material-symbols-outlined text-sm"
+              >book</span
+            >
+            <span id="preview-highLight-text">In One Picture</span>
+          </div>
+
+          <h2 id="preview-title" class="text-lg font-bold text-slate-800">
+            Content Title
+          </h2>
+
+          <div class="bg-sky-50/80 border border-sky-200 rounded-lg p-3">
+            <div
+              class="flex items-center gap-1 text-sky-700 font-bold text-[11px] mb-1"
+            >
+              <span class="material-symbols-outlined text-sm">star</span>
+              Objective
+            </div>
+            <p id="preview-objective" class="text-xs text-slate-600 pl-5">
+              Your learning objective will appear here...
+            </p>
+          </div>
+
+          <p
+            id="preview-description"
+            class="text-xs text-slate-600 break-words"
+          >
+            Your content description will appear here as you type...
+          </p>
+
+          <img
+            id="preview-image"
+            src="{{ url_for('static', filename='image/no-image.png') }}"
+            alt="Preview"
+            class="w-full h-40 object-cover rounded-lg border border-slate-100"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+  <label class="modal-backdrop" for="my_modal_6">Close</label>
+</div>
+{% endblock %}

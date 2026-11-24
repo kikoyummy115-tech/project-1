@@ -1,0 +1,84 @@
+{% extends 'base.html' %} {% from 'components/section.html' import section_bar
+%} {% block title %} {{ course.title }} {% endblock %} {% block content %}
+<div class="flex-1 bg-base-100 border border-base-300 rounded-box p-4 mb-4">
+  <h3 class="font-medium">
+    <span
+      class="bg-blue-100 text-xs border-blue text-blue-600 font-medium p-2 rounded-md"
+      >[ COURSE ]
+    </span>
+    {{" : "}}{{ course.title }}
+  </h3>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 lg:sticky gap-4">
+  <aside
+    class="col-span-4 p-4 border-slate-200 border bg-white rounded-2xl lg:top-20 lg:max-h-[calc(100vh-6.5rem)] thin-scroll overflow-y-auto gap-2"
+  >
+    {% block bread_crumb %}
+    <a
+      href="{{ url_for('main.get_courses')}}"
+      class="flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-blue-700 mb-4"
+    >
+      <span>←</span> Back to Courses
+    </a>
+    {% endblock %}
+
+    <div class="divide-y divide-slate-100">
+      {% if sections %} {% for sec in sections %} {{ section_bar(id=sec.id,
+      title=sec.title, course_id=sec.course_id)}} {% endfor %} {% else %}
+      <h3 class="font-medium text-sm text-slate-600">Comming soon....</h3>
+      {% endif %}
+    </div>
+  </aside>
+
+  <section class="col-span-8 space-y-4">
+    {% block section_content %}
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs">
+      <img src="{{ course.image_url }}" />
+      {% endblock %}
+    </div>
+  </section>
+</div>
+
+{% endblock %} {% block action %}
+
+<!-- Button to open -->
+<label for="my_modal_6" class="btn btn-sm"
+  ><span class="material-symbols-outlined"> add_box </span> Section</label
+>
+
+<!-- Hidden Checkbox + Centered Modal -->
+<input type="checkbox" id="my_modal_6" class="modal-toggle" />
+<div class="modal" role="dialog">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold">Create Section</h3>
+      <label for="my_modal_6" class="btn btn-sm btn-circle btn-ghost">✕</label>
+    </div>
+
+    <form
+      action="{{ url_for('main.create_section', course_id=course.id)}}"
+      method="POST"
+      class="space-y-4"
+    >
+      <div class="form-control w-full">
+        <label class="label mb-2"><span class="label-text">Title</span></label>
+        <input
+          type="text"
+          placeholder="eg, Lesson 1"
+          class="input input-bordered w-full"
+          name="title"
+          required
+        />
+      </div>
+
+      <div class="modal-action">
+        <label for="my_modal_6" class="btn btn-ghost">Cancel</label>
+        <button type="submit" class="btn btn-outline btn-info">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Clicking the dark background closes the modal -->
+  <label class="modal-backdrop" for="my_modal_6">Close</label>
+</div>
+{% endblock %}
