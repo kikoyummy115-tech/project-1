@@ -23,8 +23,9 @@
     {% endblock %}
 
     <div class="divide-y divide-slate-100">
-      {% if sections %} {% for sec in sections %} {{ section_bar(id=sec.id,
-      title=sec.title, course_id=sec.course_id)}} {% endfor %} {% else %}
+      {% if sections %} {% for sec in sections %} {{ section_bar(i=loop.index,
+      id=sec.id, title=sec.title, course_id=sec.course_id)}} {% endfor %} {%
+      else %}
       <h3 class="font-medium text-sm text-slate-600">Comming soon....</h3>
       {% endif %}
     </div>

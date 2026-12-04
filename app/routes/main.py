@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template, redirect, url_for, flash
+from flask import Blueprint, request, render_template, redirect, url_for, flash, current_app
 from extension import cache, db
 from app.models.user import Course, Section
 from sqlalchemy.orm import selectinload
@@ -12,14 +12,29 @@ main = Blueprint("main", __name__)
 @main.route("/courses", methods=["GET"])
 def get_courses():
     page = request.args.get("page", 1, type=int)
-    print(cloudinary.config())
-    paginate_courses = Course.query.paginate(page=page, per_page=9, error_out=False)
-    return render_template("courses.html", courses=paginate_courses)
+
+    courses = (
+    Course.query
+    .order_by(Course.created_at.desc())
+    .paginate(
+        page=page,
+        per_page=9,
+        error_out=False
+    ))
+
+    return render_template("courses.html", courses=courses)
 
 
 @main.route("/course/<course_id>", methods=["GET"])
 def get_one_course(course_id):
-    course =  Course.query.options(selectinload(Course.sections)).filter_by(id=course_id).first_or_404()  
+    
+    course = (
+        Course.query
+        .options(selectinload(Course.sections))
+        .filter_by(id=course_id)
+        .first_or_404()
+    )
+    
     sections = course.sections
     return render_template("course.html", course=course, sections=sections)
 
@@ -89,18 +104,26 @@ def create_course():
 def delete_course(course_id):
     course = Course.query.get_or_404(course_id)
     
+    public_id = course.public_id
+    
     if not course:
         print("Course does not exist")
         return redirect(url_for('main.get_courses'))
     
     try:
-        cloudinary.uploader.destroy(course.public_id)
-
         db.session.delete(course)
         db.session.commit()
         print("Successfully Delete")
     except:
         print("Internal server Error")
+        
+    if public_id:
+        try:
+            cloudinary.uploader.destroy(course.public_id)
+        except Exception:
+            current_app.logger.exception(
+                "Failed to delete Cloudinary image: %s", public_id
+            )
     return redirect(url_for('main.get_courses'))
 
 
@@ -130,11 +153,9 @@ def update_course(course_id):
             
                 new_image_url = result["secure_url"]
                 new_public_id = result["public_id"]
+            
                 
-                # Old image
-                cloudinary.uploader.destroy(
-                    course.public_id
-                )
+                old_public_id = course.public_id
                 
                 course.image_url = new_image_url
                 course.public_id = new_public_id
@@ -142,8 +163,13 @@ def update_course(course_id):
             # Update field
             course.title = title
             course.description = description
-            
             db.session.commit()
+            
+            if new_image_url and old_public_id:
+                cloudinary.uploader.destroy(
+                    old_public_id
+                )
+            
             print("Successfully updated course")
         except Exception as e:
             print(f"Error update course {str(e)}")
@@ -158,7 +184,7 @@ def update_course(course_id):
 @main.route("/course/<course_id>/section/new", methods=["POST"])
 def create_section(course_id):
     if request.method == "POST":
-        title = request.form.get("title").strip()
+        title = request.form.get("title", "").strip()
         
         if not title:
             return redirect(url_for("main.get_one_course", course_id=course_id))
@@ -180,7 +206,7 @@ def create_section(course_id):
 
 
 
-@main.route("course/section/delete/<section_id>", methods=["POST"])
+@main.route("/course/section/delete/<section_id>", methods=["POST"])
 def delete_section(section_id):
     section = Section.query.get_or_404(section_id)
     course_id = section.course_id
@@ -201,7 +227,10 @@ def delete_section(section_id):
 
 
 
-@main.route("course/section/update/<section_id>", methods=["GET", "POST"])
+@main.route(
+    "course/section/update/<section_id>",
+    methods=["POST"]
+)
 def update_section(section_id):
     section = Section.query.get_or_404(section_id)
     title = request.form.get("title").strip()    
@@ -219,6 +248,7 @@ def update_section(section_id):
             return redirect(url_for("main.get_one_course", course_id=course_id))
         except Exception as e:
             db.session.rollback()
+            current_app.logger.exception("Failed to update section")
             print(f"Error adding section {str(e)}")
 
     return redirect(url_for("main.get_one_course", course_id=course_id))

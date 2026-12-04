@@ -144,5 +144,10 @@
   </div>
   <label class="modal-backdrop" for="update_modal_{{ id }}">Close</label>
 </div>
-<script src="{{ url_for('static', filename='js/cardOverviewEdit.js')}}"></script>
-{% endmacro %}
+
+{% block scripts %}
+<script
+  src="{{ url_for('static', filename='js/cardOverviewEdit.js')}}"
+  defer
+></script>
+{% endblock %} {% endmacro %}

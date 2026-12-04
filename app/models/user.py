@@ -66,8 +66,6 @@ class Section(db.Model):
     
 
 
-
-
 class Content(db.Model):
     __tablename__ = "contents"
     id = db.Column(

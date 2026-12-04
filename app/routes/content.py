@@ -152,7 +152,6 @@ def update_content(content_id):
 
     if image and image.filename:
         try:
-          
             result = cloudinary.uploader.upload(
                 image,
                 resource_type="auto"
@@ -161,9 +160,12 @@ def update_content(content_id):
             new_image_url = result["secure_url"]
             new_public_id = result["public_id"]
 
+            old_public_id = content.public_id
+            
             cloudinary.uploader.destroy(
                 content.public_id
             )
+
 
             content.image_url = new_image_url
             content.public_id = new_public_id
@@ -173,10 +175,14 @@ def update_content(content_id):
             
             flash("Image upload failed. Your content was not updated.", "error")
             return redirect(request.referrer or "/")
-
     # 5. Save changes
     try:
         db.session.commit()
+        
+        if new_image_url and old_public_id:
+                cloudinary.uploader.destroy(
+                    old_public_id
+                )    
         flash("Content updated successfully!", "success")
 
     except Exception:

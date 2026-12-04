@@ -2,9 +2,14 @@
 title %} Courses {% endblock %} {% block content %}
 <div>
   <div class="p-4 m-4 grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-4">
-    {% for course in courses %} {{ card(id=course.id,
+    {% if courses.items %} {% for course in courses %} {{ card( id=course.id,
     image_url=course.image_url, title=course.title,
-    description=course.description)}} {% endfor %}
+    description=course.description ) }} {% endfor %} {% else %}
+    <div class="text-center col-span-full py-12">
+      <h2 class="text-xl font-bold">No courses yet</h2>
+      <p>Create your first course to get started.</p>
+    </div>
+    {% endif %}
   </div>
 
   <div class="flex justify-center">
@@ -142,5 +147,6 @@ title %} Courses {% endblock %} {% block content %}
 </div>
 
 <!-- Live Preview Script -->
+{% block scripts %}
 <script src="{{ url_for('static', filename='js/cardOverview.js')}}"></script>
-{% endblock %}
+{% endblock %} {% endblock %}

@@ -52,8 +52,8 @@ description, image_url) %}
     </div>
     {% endif %} {% if description %}
     <hr class="border-t border-slate-200 my-5" />
-    <p class="font-medium leading-relaxed">{{ description }}</p>
-    {% endif %} {% if image_url %}
+    <div class="markdown-description">{{ description }}</div>
+    {% endif %}{% if image_url %}
     <div class="mt-6">
       <img
         src="{{ image_url }}"
@@ -364,5 +364,10 @@ description, image_url) %}
   </div>
 </div>
 
-<script src="{{ url_for('static', filename='js/contentOverviewEdit.js')}}"></script>
-{% endmacro %}
+{% block scripts %}
+
+<script
+  src="{{ url_for('static', filename='js/contentOverviewEdit.js')}}"
+  defer
+></script>
+{% endblock %} {% endmacro %}
